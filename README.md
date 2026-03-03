@@ -1,100 +1,245 @@
 # 🐝 Swarmergy
 
-![neKgZqEkT16CxJvhNoheB](swamergy.png)
-
+![Swarmergy Banner](swamergy.png)
 
 > **Le réseau alvéolaire belge pour une énergie partagée**
 
+[![CI](https://github.com/servais1983/swarmergy/actions/workflows/ci.yml/badge.svg)](https://github.com/servais1983/swarmergy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
+
 ## 📋 À propos du projet
 
-**Swarmergy** (contraction de Swarm [essaim] + Energy) est un projet innovant visant à créer un réseau énergétique décentralisé et collaboratif en Belgique. Inspiré par la structure des ruches d'abeilles et l'intelligence collective des essaims, ce réseau permet aux citoyens, entreprises et collectivités de produire, partager et consommer localement de l'énergie renouvelable.
+**Swarmergy** (Swarm + Energy) est un réseau énergétique décentralisé et collaboratif en Belgique. Inspiré par l'intelligence collective des ruches d'abeilles, le système permet aux citoyens de produire, partager et consommer localement de l'énergie renouvelable.
 
-Dans un contexte où la Belgique vise la neutralité carbone d'ici 2050, Swarmergy propose une approche novatrice basée sur l'autoconsommation collective et la gestion intelligente des flux énergétiques.
+## 🏗️ Architecture
 
-## 🔑 Concepts clés
+L'architecture repose sur trois niveaux inspirés de la ruche :
 
-### 🔄 Le modèle alvéolaire à trois niveaux
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│    Alvéole      │────▶│     Ruche       │────▶│    Essaim       │
+│  (Smart Hub)    │     │  (API + MQTT)   │     │  (SwarmBrain)   │
+│   Python/IoT    │     │   Node.js/Mongo │     │  Python/AI      │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+                                │                         │
+                        ┌───────▼──────┐        ┌────────▼──────┐
+                        │  SwarmLedger │        │  SwarmStore   │
+                        │ (Blockchain) │        │  (Batteries)  │
+                        │   Solidity   │        │  Optimisation │
+                        └──────────────┘        └───────────────┘
+```
 
-![Structure alvéolaire](https://raw.githubusercontent.com/servais1983/swarmergy/main/assets/hexagon.png)
+### Composants implémentés
 
-1. **Alvéoles** : Chaque maison ou entreprise équipée de panneaux solaires, d'une batterie partagée et d'un Smart Hub.
-2. **Ruches** : Micro-réseaux intelligents connectant les alvéoles au niveau d'un quartier ou village.
-3. **Essaim** : Coordination entre ruches via intelligence artificielle pour optimiser les flux à l'échelle régionale.
+| Composant | Technologie | Description |
+|-----------|-------------|-------------|
+| **Smart Hub** | Python | Monitoring production/consommation, gestion batterie, MQTT |
+| **API Ruche** | Node.js/Express | REST API sécurisée, gestion alvéoles et transactions |
+| **SwarmBrain** | Python | Optimiseur de flux, prévisions solaires/consommation |
+| **NRGcoin** | Solidity | Token ERC-20 pour les échanges d'énergie |
+| **EnergyExchange** | Solidity | Marché peer-to-peer d'énergie |
+| **Dashboard Web** | HTML/CSS/JS | Interface temps réel des alvéoles |
 
-### 🛠️ Technologies utilisées
+## 🚀 Démarrage rapide
 
-- **Panneaux hybrides** : Solaire + éolien vertical (adaptés au climat belge)
-- **Stockage partagé** : Batteries recyclées dans des "hubs communautaires"
-- **Blockchain** : Traçabilité et échanges en temps réel via plateforme NRGcoin
-- **IA prédictive** : Algorithmes analysant météo, habitudes de consommation et prix du marché
+### Prérequis
 
-## 📊 Modèle collaboratif
+- Docker & Docker Compose
+- Node.js 20+ (développement)
+- Python 3.11+ (développement)
 
-### 👥 Gouvernance
+### Lancement avec Docker
 
-- Organisation en coopératives locales (modèle REScoop BE)
-- Chaque participant détient des parts (1 alvéole = 1 voix)
+```bash
+# 1. Cloner le dépôt
+git clone https://github.com/servais1983/swarmergy.git
+cd swarmergy
 
-### 💱 Échanges d'énergie
+# 2. Configurer l'environnement
+cp .env.example .env
+# Éditez .env et définissez JWT_SECRET
 
-1. **Priorité 1** : Autoconsommation dans la ruche (quartier)
-2. **Priorité 2** : Vente du surplus aux ruches voisines ou au réseau national
+# 3. Lancer la stack complète
+docker compose up -d
 
-### 🏆 Système de récompenses
+# 4. Accéder au dashboard
+open http://localhost:8080
+# API: http://localhost:3000/api/v1
+```
 
-- Crédits convertibles en réductions sur les factures
-- Accès à des services communautaires (ex: vélos électriques partagés)
+### Développement local
 
-## 🏙️ Intégration urbaine et rurale
+```bash
+# Backend Node.js (API Ruche)
+npm install
+npm run dev
 
-### 🏢 En ville
-- Panneaux sur toits, balcons et abribus
-- "Ruches verticales" dans les immeubles (batteries dans les parkings souterrains)
+# Smart Hub Python (simulation)
+pip install -r requirements.txt
+python -m src.alveole.smart_hub.hub
 
-### 🌄 À la campagne
-- Parcs solaires communautaires sur terrains agricoles sous-utilisés (système agrivoltaïque)
+# Tests
+npm test                          # Tests Jest (Node.js)
+python -m pytest tests/ --no-cov  # Tests pytest (Python)
+```
+
+## 📡 API REST
+
+Base URL : `http://localhost:3000/api/v1`
+
+### Authentification
+
+```bash
+# Inscription
+POST /auth/register
+{ "email": "alice@swarmergy.be", "name": "Alice", "password": "secret123" }
+
+# Connexion → retourne un JWT
+POST /auth/login
+{ "email": "alice@swarmergy.be", "password": "secret123" }
+```
+
+### Alvéoles
+
+```bash
+# Liste des alvéoles
+GET /alveoles
+
+# Créer une alvéole
+POST /alveoles
+{ "alveole_id": "maison-alice", "ruche_id": "ruche-louvain-001" }
+
+# Détail d'une alvéole
+GET /alveoles/maison-alice
+
+# Mise à jour relevé énergétique (depuis Smart Hub)
+PUT /alveoles/maison-alice/reading
+{ "production_kw": 2.5, "consumption_kw": 1.2, ... }
+```
+
+### Échanges d'énergie
+
+```bash
+# Initier un échange
+POST /energy/exchange
+{ "from_alveole": "maison-alice", "to_alveole": "maison-bob", "energy_kwh": 0.5, "ruche_id": "ruche-louvain-001" }
+
+# Statistiques d'une ruche
+GET /energy/stats/ruche-louvain-001
+
+# Historique des transactions
+GET /energy/transactions
+```
+
+## 🪙 NRGcoin (Blockchain)
+
+Le token NRGcoin (NRG) est implémenté en Solidity (ERC-20) :
+- **1 NRG = 0.1 kWh** d'énergie renouvelable locale
+- Production récompensée automatiquement par minting
+- Échanges peer-to-peer via le contrat `EnergyExchange`
+- Transparent et auditable sur la blockchain
+
+```
+src/blockchain/contracts/
+├── NRGcoin.sol        # Token ERC-20 avec minting contrôlé
+└── EnergyExchange.sol # Marché d'échange peer-to-peer
+```
+
+## 🧪 Tests
+
+```bash
+# Python (37 tests)
+python -m pytest tests/ --no-cov -v
+
+# Node.js
+JWT_SECRET="..." npm test
+
+# Couverture complète
+python -m pytest tests/ --cov=src
+```
+
+## 🐋 Infrastructure Docker
+
+```
+docker compose up -d     # Lance la stack complète
+docker compose ps        # Statut des services
+docker compose logs -f   # Logs en temps réel
+docker compose down      # Arrêt et nettoyage
+```
+
+Services disponibles :
+- **MongoDB** : `localhost:27017`
+- **MQTT Broker** : `localhost:1883` (WebSocket: `9001`)
+- **API Ruche** : `http://localhost:3000`
+- **Dashboard Web** : `http://localhost:8080`
+
+## 📁 Structure du projet
+
+```
+swarmergy/
+├── src/
+│   ├── alveole/smart_hub/      # Smart Hub Python
+│   │   ├── hub.py              # Boucle principale
+│   │   ├── monitor.py          # Surveillance énergétique
+│   │   └── mqtt_client.py      # Communication MQTT
+│   ├── ruche/coordinator/src/  # API REST Node.js
+│   │   ├── app.js              # Serveur Express
+│   │   ├── routes/             # Routes (auth, alveoles, energy)
+│   │   ├── models/             # Modèles MongoDB
+│   │   └── middleware/         # Auth JWT
+│   ├── essaim/swarm_brain/     # IA Python
+│   │   ├── optimizer.py        # Optimiseur de flux
+│   │   └── forecast.py         # Prévisions
+│   ├── blockchain/contracts/   # Smart contracts Solidity
+│   │   ├── NRGcoin.sol
+│   │   └── EnergyExchange.sol
+│   ├── ui/web/                 # Dashboard web
+│   │   ├── index.html
+│   │   ├── dashboard.html
+│   │   ├── style.css
+│   │   └── app.js
+│   └── common/                 # Partagé
+├── tests/                      # Tests (pytest + jest)
+├── docker/                     # Dockerfiles + configs
+├── docs/                       # Documentation
+├── .env.example                # Variables d'environnement (modèle)
+├── docker-compose.yml
+├── package.json
+└── requirements.txt
+```
 
 ## 🗓️ Feuille de route
 
-### 📍 Phase 1 (2024)
-- Pilote à Louvain-la-Neuve avec 100 foyers
-- Partenariats avec Elia et Smappee
-
-### 📍 Phase 2 (2025-2026)
-- Déploiement dans 3 communes (Gand, Namur, Arlon)
-- Intégration de l'hydrogène vert pour le stockage saisonnier
-
-### 📍 Phase 3 (2027)
-- Réseau national "Swarmergy Grid" connectant 50 000 alvéoles
+| Phase | Période | Objectif |
+|-------|---------|----------|
+| **Phase 1** ✅ | 2024 | Prototype : architecture, Smart Hub, API, blockchain |
+| **Phase 2** | 2025-2026 | Déploiement Namur, Gand, Arlon (1750+ foyers) |
+| **Phase 3** | 2027 | Réseau national "Swarmergy Grid" (50 000 alvéoles) |
 
 ## 💚 Impact attendu
 
-### 🌱 Environnemental
-- Réduction de 10 000 tonnes de CO₂/an d'ici 2030
+- 🌱 **Environnemental** : -10 000 tonnes CO₂/an d'ici 2030
+- 👨‍👩‍👧‍👦 **Social** : -30% sur les factures d'énergie des ménages modestes
+- 💼 **Économique** : 500 emplois verts créés
 
-### 👨‍👩‍👧‍👦 Social
-- Baisse de 30% des factures pour les ménages modestes
+## 🤝 Contribuer
 
-### 💼 Économique
-- Création de 500 emplois verts (installateurs, techniciens IA)
+Consultez le [Guide de contribution](CONTRIBUTING.md) pour commencer.
 
-## 🔍 Défis et solutions
+```bash
+# Workflow standard
+git checkout -b feature/votre-fonctionnalite
+# ... vos modifications + tests ...
+git commit -m "feat: description de votre contribution"
+git push origin feature/votre-fonctionnalite
+# Créer une Pull Request
+```
 
-| Défi | Solution belge |
-|------|---------------|
-| Ensoleillement limité | Combinaison solaire, éolien urbain et hydrogène vert |
-| Régulations complexes | Partenariat avec APERe |
-| Acceptation citoyenne | Campagne "Devenez une abeille Swarmergy !" |
-| Financement | Appels à projets régionaux et crowdfunding |
+## 📄 Licence
 
-## 🔗 Inspirations locales
-
-- Projet Sibelga à Bruxelles : Autoconsommation collective dans les logements sociaux
-- Coopérative Bolt à Anvers : Partage d'énergie entre voisins via blockchain
-
-## 👋 Rejoignez l'essaim !
-
-Vous souhaitez participer à cette révolution énergétique ? Contactez-nous pour devenir une alvéole dans le réseau Swarmergy !
+MIT — voir [LICENSE](LICENSE)
 
 ---
 

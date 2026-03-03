@@ -6,102 +6,148 @@ Merci de votre intérêt pour contribuer au projet Swarmergy ! Nous sommes ravis
 
 ### 1. Types de contributions
 
-Vous pouvez contribuer de plusieurs façons :
-
-- **Code** : Développement des composants logiciels (Smart Hub, applications, backend)
-- **Design** : Interface utilisateur, expérience utilisateur, identité visuelle
-- **Documentation** : Tutoriels, guides, documentation technique
-- **Tests** : Tests unitaires, tests d'intégration, tests utilisateurs
-- **Idées** : Suggestions d'amélioration, nouvelles fonctionnalités
-- **Communication** : Traductions, matériel promotionnel, présentations
+- **Code** : Smart Hub, API Ruche, SwarmBrain, smart contracts, UI
+- **Tests** : Tests unitaires, tests d'intégration
+- **Documentation** : Tutoriels, guides API, READMEs
+- **Design** : Interface utilisateur, expérience utilisateur
+- **Idées** : Issues avec suggestions d'amélioration
 
 ### 2. Workflow de contribution
 
-1. **Consultez les issues** : Vérifiez les issues existantes pour voir si quelqu'un travaille déjà sur votre idée
-2. **Créez une issue** : Si votre idée n'est pas déjà traitée, créez une nouvelle issue
-3. **Discutez** : Échangez avec l'équipe sur la meilleure approche
-4. **Fork & Clone** : Créez un fork du dépôt et clonez-le localement
-5. **Créez une branche** : Créez une branche pour votre contribution
-6. **Codez** : Implémentez votre contribution
-7. **Testez** : Assurez-vous que votre code fonctionne correctement
-8. **Soumettez une PR** : Créez une Pull Request pour proposer vos changements
-
-### 3. Normes de codage
-
-- **Lisibilité** : Écrivez du code lisible et bien commenté
-- **Tests** : Incluez des tests pour votre code
-- **Documentation** : Documentez vos fonctions et classes
-- **Commits** : Utilisez des messages de commit clairs et descriptifs
+1. Consultez les **issues existantes** sur GitHub
+2. **Créez une issue** pour discuter de votre idée
+3. **Fork** le dépôt et créez une branche
+4. **Codez** avec des tests
+5. Vérifiez que **tous les tests passent** (`npm test` + `pytest`)
+6. Soumettez une **Pull Request**
 
 ## 🏗️ Structure du projet
 
 ```
 swarmergy/
-├── assets/            # Ressources graphiques
-├── docs/              # Documentation
-├── src/               # Code source
-│   ├── alvéole/       # Composants pour les unités individuelles
-│   ├── ruche/         # Composants pour la coordination locale
-│   ├── essaim/        # Composants pour la coordination régionale
-│   ├── blockchain/    # Composants blockchain
-│   └── ui/            # Interface utilisateur
-├── tests/             # Tests
-└── tools/             # Outils de développement
+├── src/
+│   ├── alveole/smart_hub/      # Smart Hub (Python)
+│   ├── ruche/coordinator/src/  # API REST (Node.js/Express)
+│   ├── essaim/swarm_brain/     # IA optimisation (Python)
+│   ├── blockchain/contracts/   # Smart contracts (Solidity)
+│   ├── ui/web/                 # Dashboard web (HTML/CSS/JS)
+│   └── common/                 # Utilitaires partagés
+├── tests/
+│   ├── alveole/                # Tests Python Smart Hub
+│   ├── essaim/                 # Tests Python SwarmBrain
+│   └── ruche/                  # Tests Jest API
+├── docker/                     # Dockerfiles + configurations
+└── docs/                       # Documentation technique
 ```
-
-## 📋 Conventions
-
-### Nommage
-
-- **Branches** : `type/nom-court` (ex: `feature/smart-hub-api`, `fix/battery-monitoring`)
-- **Commits** : `type: description concise` (ex: `feat: add energy prediction algorithm`)
-- **Issues** : Utilisez les templates fournis et ajoutez des tags appropriés
-
-### Types de commits
-
-- `feat` : Nouvelle fonctionnalité
-- `fix` : Correction de bug
-- `docs` : Documentation
-- `style` : Formatage (pas de changement de code)
-- `refactor` : Refactoring du code
-- `test` : Ajout de tests
-- `chore` : Maintenance
 
 ## 🚀 Démarrer
 
-### Pré-requis
+### Prérequis
 
-- Node.js v16+
-- Python 3.8+
-- Docker
-- Compte GitHub
+- Node.js v20+
+- Python 3.11+
+- Docker & Docker Compose
+- Git
 
 ### Installation
 
-1. Fork le dépôt
-2. Clonez votre fork : `git clone https://github.com/VOTRE-USERNAME/swarmergy.git`
-3. Installez les dépendances : `npm install` ou `pip install -r requirements.txt`
+```bash
+# 1. Fork puis clone
+git clone https://github.com/VOTRE-USERNAME/swarmergy.git
+cd swarmergy
 
-### Lancer le projet localement
+# 2. Variables d'environnement
+cp .env.example .env
+# Éditez .env : définissez JWT_SECRET
+
+# 3. Dépendances Node.js
+npm install
+
+# 4. Dépendances Python
+pip install -r requirements.txt
+```
+
+### Lancer localement
 
 ```bash
-# Pour le backend
-cd src/backend
+# Stack Docker complète (recommandé)
+docker compose up -d
+
+# OU individuellement :
+
+# API Ruche (Node.js)
 npm run dev
 
-# Pour le frontend
-cd src/frontend
-npm start
+# Smart Hub Python (simulation)
+python -m src.alveole.smart_hub.hub
 ```
+
+## 🧪 Tests
+
+```bash
+# Tests Python (37 tests)
+python -m pytest tests/alveole/ tests/essaim/ -v
+
+# Tests Node.js
+JWT_SECRET="test_secret_at_least_32_chars_long" npm test
+
+# Tous les tests
+python -m pytest tests/ --no-cov && npm test
+```
+
+Chaque Pull Request **doit** inclure des tests pour le code ajouté.
+
+## 📋 Conventions
+
+### Nommage des branches
+
+```
+feature/smart-hub-simulation     # Nouvelle fonctionnalité
+fix/battery-monitoring-overflow  # Correction de bug
+docs/api-documentation           # Documentation
+test/optimizer-edge-cases        # Tests
+```
+
+### Messages de commit ([Conventional Commits](https://www.conventionalcommits.org/))
+
+```
+feat: add MQTT reconnection with exponential backoff
+fix: correct battery level calculation on overflow
+docs: update API documentation for /energy/exchange
+test: add unit tests for EnergyForecaster winter scenario
+refactor: simplify SwarmOptimizer surplus matching algorithm
+chore: upgrade express to v4.18.3
+```
+
+### Style de code
+
+**Python (PEP 8)**
+```bash
+flake8 src/ --max-line-length=100
+black src/  # formatage automatique
+```
+
+**JavaScript (ESLint)**
+```bash
+npm run lint
+npm run lint:fix
+```
+
+**Solidity**
+```bash
+npx solhint 'src/blockchain/contracts/**/*.sol'
+```
+
+## 🔒 Sécurité
+
+- **Ne jamais committer** de secrets, clés API, mots de passe dans le code
+- Utilisez toujours les variables d'environnement (voir `.env.example`)
+- Signaler les vulnérabilités de sécurité en privé (pas via les issues publiques)
 
 ## 📄 Code de conduite
 
-En contribuant à ce projet, vous acceptez de respecter notre [Code de Conduite](CODE_OF_CONDUCT.md).
-
-## 🙏 Remerciements
-
-Un grand merci à tous les contributeurs qui rendent ce projet possible !
+En contribuant, vous acceptez notre [Code de Conduite](CODE_OF_CONDUCT.md).
 
 ---
 
-Si vous avez des questions, n'hésitez pas à les poser dans les issues ou à contacter l'équipe Swarmergy.
+Des questions ? Ouvrez une issue ou contactez l'équipe Swarmergy.

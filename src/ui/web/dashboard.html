@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swarmergy - Tableau de bord</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-page">
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <span class="logo-icon">🐝</span>
+      <span class="brand-name">Swarmergy</span>
+    </div>
+    <nav class="navbar-nav">
+      <a href="#dashboard" class="nav-link active">Tableau de bord</a>
+      <a href="#alveoles" class="nav-link">Mes Alvéoles</a>
+      <a href="#exchange" class="nav-link">Échanges</a>
+      <a href="#wallet" class="nav-link">NRGcoin</a>
+    </nav>
+    <div class="navbar-user">
+      <span id="userEmail" class="user-email"></span>
+      <button id="logoutBtn" class="btn btn-outline btn-sm">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card card-production">
+        <div class="kpi-icon">☀️</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiProduction">-- kW</div>
+          <div class="kpi-label">Production actuelle</div>
+        </div>
+      </div>
+      <div class="kpi-card card-consumption">
+        <div class="kpi-icon">⚡</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiConsumption">-- kW</div>
+          <div class="kpi-label">Consommation</div>
+        </div>
+      </div>
+      <div class="kpi-card card-battery">
+        <div class="kpi-icon">🔋</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiBattery">--%</div>
+          <div class="kpi-label">Batterie</div>
+          <div class="battery-bar">
+            <div class="battery-fill" id="batteryFill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-card card-nrg">
+        <div class="kpi-icon">🪙</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="kpiNrg">-- NRG</div>
+          <div class="kpi-label">Solde NRGcoin</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ruche Summary -->
+    <section class="section">
+      <h2 class="section-title">Ma Ruche</h2>
+      <div class="ruche-stats" id="rucheStats">
+        <div class="ruche-stat">
+          <span class="stat-label">Alvéoles en ligne</span>
+          <span class="stat-value" id="rucheOnline">--</span>
+        </div>
+        <div class="ruche-stat">
+          <span class="stat-label">Autosuffisance</span>
+          <span class="stat-value" id="rucheSufficiency">--%</span>
+        </div>
+        <div class="ruche-stat">
+          <span class="stat-label">Balance réseau</span>
+          <span class="stat-value" id="rucheBalance">-- kW</span>
+        </div>
+        <div class="ruche-stat">
+          <span class="stat-label">Échanges (24h)</span>
+          <span class="stat-value" id="rucheTrades">-- kWh</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mes Alvéoles -->
+    <section class="section" id="alveoles">
+      <h2 class="section-title">Mes Alvéoles</h2>
+      <div class="alveole-grid" id="alveoleGrid">
+        <div class="loading-placeholder">Chargement des alvéoles...</div>
+      </div>
+    </section>
+
+    <!-- Transactions récentes -->
+    <section class="section">
+      <h2 class="section-title">Transactions récentes</h2>
+      <div class="transactions-table-wrapper">
+        <table class="transactions-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>De</th>
+              <th>Vers</th>
+              <th>Énergie (kWh)</th>
+              <th>NRGcoin</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsBody">
+            <tr><td colspan="6" class="empty-state">Aucune transaction</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

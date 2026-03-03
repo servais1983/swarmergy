@@ -1,0 +1,169 @@
+name: CI - Swarmergy
+
+on:
+  push:
+    branches: [main, master, "claude/**", "feature/**", "fix/**"]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ────────────────────────────────────────────────────────────────────────────
+  # Tests Python (Smart Hub + SwarmBrain)
+  # ────────────────────────────────────────────────────────────────────────────
+  test-python:
+    name: Tests Python
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Linting (flake8)
+        run: |
+          pip install flake8
+          flake8 src/ --max-line-length=100 --exclude=src/ui/ \
+            --ignore=E203,W503 || true
+
+      - name: Tests unitaires
+        run: |
+          python -m pytest tests/alveole/ tests/essaim/ \
+            --no-cov -v --tb=short \
+            --junitxml=reports/pytest.xml
+
+      - name: Couverture de code
+        run: |
+          python -m pytest tests/alveole/ tests/essaim/ \
+            --cov=src/alveole --cov=src/essaim \
+            --cov-report=xml:reports/coverage.xml \
+            --cov-report=term
+
+      - name: Upload rapport de couverture
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: reports/coverage.xml
+          flags: python
+
+      - name: Upload résultats de tests
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-results
+          path: reports/pytest.xml
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Tests Node.js (API Ruche)
+  # ────────────────────────────────────────────────────────────────────────────
+  test-node:
+    name: Tests Node.js
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Linting (eslint)
+        run: npm run lint --if-present || true
+
+      - name: Tests (jest)
+        env:
+          JWT_SECRET: "test_secret_for_github_actions_ci_minimum_32_chars"
+          NODE_ENV: test
+        run: npm test -- --forceExit --passWithNoTests
+
+      - name: Upload rapport de couverture
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: coverage/lcov.info
+          flags: javascript
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Vérification des smart contracts Solidity
+  # ────────────────────────────────────────────────────────────────────────────
+  lint-solidity:
+    name: Lint Solidity
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Installer solhint
+        run: npm install -g solhint
+
+      - name: Lint des smart contracts
+        run: |
+          solhint 'src/blockchain/contracts/**/*.sol' || true
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Vérification de sécurité
+  # ────────────────────────────────────────────────────────────────────────────
+  security:
+    name: Sécurité
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Audit de sécurité npm
+        run: npm audit --audit-level=high || true
+
+      - name: Vérification secrets hardcodés
+        run: |
+          # Vérifie qu'aucun secret n'est hardcodé dans les fichiers de config
+          if grep -r "change-me-in-production" src/ --include="*.json" --include="*.js" --include="*.py"; then
+            echo "ERREUR: Secret hardcodé détecté!"
+            exit 1
+          fi
+          echo "✅ Pas de secrets hardcodés détectés"
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # Build Docker (vérification seulement en PR)
+  # ────────────────────────────────────────────────────────────────────────────
+  docker-build:
+    name: Build Docker
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image Ruche
+        run: docker build -f docker/Dockerfile.ruche -t swarmergy-ruche:test .
+
+      - name: Build image Alvéole
+        run: docker build -f docker/Dockerfile.alveole -t swarmergy-alveole:test .

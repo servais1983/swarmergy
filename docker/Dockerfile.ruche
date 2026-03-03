@@ -1,0 +1,32 @@
+# ── Build stage ────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copie des fichiers de dépendances en premier pour profiter du cache Docker
+COPY package.json ./
+RUN npm ci --only=production
+
+# ── Runtime stage ───────────────────────────────────────────────────────────────
+FROM node:20-alpine AS runtime
+
+# Sécurité : utilisateur non-root
+RUN addgroup -S swarmergy && adduser -S swarmergy -G swarmergy
+
+WORKDIR /app
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY src/ruche ./src/ruche
+COPY src/common ./src/common
+
+RUN chown -R swarmergy:swarmergy /app
+USER swarmergy
+
+EXPOSE 3000
+
+ENV NODE_ENV=production
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+  CMD wget -qO- http://localhost:3000/health || exit 1
+
+CMD ["node", "src/ruche/coordinator/src/app.js"]

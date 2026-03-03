@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swarmergy - Connexion</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="logo-section">
+      <div class="logo-hex">🐝</div>
+      <h1>Swarmergy</h1>
+      <p class="tagline">Le réseau alvéolaire belge pour une énergie partagée</p>
+    </div>
+
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="votre@email.be" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div id="loginError" class="error-msg hidden"></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn">
+        <span class="btn-text">Se connecter</span>
+        <span class="spinner hidden">⟳</span>
+      </button>
+    </form>
+
+    <p class="register-link">
+      Pas encore de compte ? <a href="#register">Rejoignez l'essaim !</a>
+    </p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

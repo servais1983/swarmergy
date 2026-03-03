@@ -1,0 +1,17 @@
+# Swarmergy - Dépendances Python
+# Installation: pip install -r requirements.txt
+
+# Communication MQTT
+paho-mqtt>=1.6.1
+
+# Tests
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-mock>=3.11.0
+
+# Qualité du code
+flake8>=6.0.0
+black>=23.0.0
+
+# Utilitaires
+python-dotenv>=1.0.0

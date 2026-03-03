@@ -1,0 +1,25 @@
+# ── Smart Hub (Alvéole) - Python ───────────────────────────────────────────────
+FROM python:3.11-slim AS runtime
+
+# Sécurité : utilisateur non-root
+RUN groupadd -r swarmergy && useradd -r -g swarmergy swarmergy
+
+WORKDIR /app
+
+# Dépendances Python
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Code source
+COPY src/alveole ./src/alveole
+
+RUN chown -R swarmergy:swarmergy /app
+USER swarmergy
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
+  CMD python -c "import src.alveole.smart_hub; print('ok')" || exit 1
+
+CMD ["python", "-m", "src.alveole.smart_hub.hub"]

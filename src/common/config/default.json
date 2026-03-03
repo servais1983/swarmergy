@@ -63,7 +63,7 @@
   },
   "security": {
     "jwt": {
-      "secret": "change-me-in-production",
+      "secret": "${JWT_SECRET}",
       "expiresIn": "1d"
     },
     "encryption": {
